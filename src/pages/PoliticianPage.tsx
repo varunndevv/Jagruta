@@ -32,16 +32,19 @@ export default function PoliticianPage() {
   const handleScrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      const offset = 80;
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = el.getBoundingClientRect().top;
-      const elementPosition = elementRect - bodyRect;
-      const offsetPosition = elementPosition - offset;
+      const mainContainer = document.querySelector('main');
+      if (mainContainer) {
+        const offset = 80;
+        const mainRect = mainContainer.getBoundingClientRect().top;
+        const elementRect = el.getBoundingClientRect().top;
+        const elementPosition = elementRect - mainRect;
+        const offsetPosition = elementPosition + mainContainer.scrollTop - offset;
 
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
+        mainContainer.scrollTo({
+          top: offsetPosition,
+          behavior: 'smooth'
+        });
+      }
     }
   };
 
@@ -84,8 +87,8 @@ export default function PoliticianPage() {
         <div className="flex flex-col md:flex-row gap-10 items-start md:items-center relative z-10">
           <div className="politician-photo-ring w-32 h-32 md:w-48 md:h-48" style={{ '--party-colour': partyColor } as any}>
             <div className="absolute inset-0 rounded-full" style={{ boxShadow: `0 0 40px ${partyColor}33` }} />
-            {politician.imageUrl ? (
-              <img src={politician.imageUrl} alt={politician.name} className="politician-photo" />
+            {politician.photo_url ? (
+              <img src={politician.photo_url} alt={politician.name} className="politician-photo" />
             ) : (
               <div className="politician-photo flex items-center justify-center bg-bg-depth text-text-muted">
                 <User size={64} />
@@ -112,17 +115,29 @@ export default function PoliticianPage() {
             </div>
 
             <div className="flex flex-wrap gap-3 pt-4">
-              <Button size="lg" className="gap-2">
-                <ArrowLeftRight size={18} /> Add to Compare
+              <Button size="lg" className="gap-2" onClick={() => {
+                const newCompare: [string, string] = comparePoliticians[0] === politician.id
+                  ? comparePoliticians
+                  : [politician.id, comparePoliticians[0] || ''];
+                setComparePoliticians(newCompare);
+              }}>
+                <ArrowLeftRight size={18} /> {comparePoliticians.includes(politician.id) ? 'Added' : 'Add to Compare'}
               </Button>
-              <Button variant="secondary" size="lg" className="gap-2">
+              <Button variant="secondary" size="lg" className="gap-2" onClick={async () => {
+                const shareData = { title: politician.name, url: window.location.href };
+                if (navigator.share) {
+                  try { await navigator.share(shareData); } catch {}
+                } else {
+                  navigator.clipboard.writeText(window.location.href);
+                }
+              }}>
                 <Share2 size={18} /> Share Profile
               </Button>
             </div>
           </div>
 
           <div className="flex flex-col items-center gap-3 bg-glass-1 rounded-3xl p-8 border border-glass-border shadow-2xl">
-            <ScoreRing score={politician.score} size="lg" />
+            <ScoreRing score={politician.performance_score || 50} size="lg" />
             <div className="text-center">
               <div className="text-[10px] font-bold text-text-muted uppercase tracking-[0.3em]">Performance</div>
               <div className="text-xl font-mono font-bold text-text-primary">Civic Score</div>
@@ -158,25 +173,32 @@ export default function PoliticianPage() {
             <CriminalSection records={politician.criminalRecords || []} />
           </section>
           <section id="attendance" className="section-enter">
-            <AttendanceBar value={politician.attendance || 0} average={76} />
+            <AttendanceBar 
+              value={politician.attendanceStats ? Math.round((politician.attendanceStats.days_present / politician.attendanceStats.days_total) * 100) : 0} 
+              average={76} 
+            />
           </section>
         </div>
 
         <section id="assets" className="section-enter">
-          <AssetGrowthChart data={politician.assetHistory || []} />
+          <AssetGrowthChart data={(politician.assetHistory || []).map((a: any) => ({
+            year: a.election_year,
+            value: parseInt(a.total_assets.split('~')[0].replace(/[^0-9]/g, '')) || 0,
+            raw: a.total_assets
+          }))} />
         </section>
 
         <section id="legislative" className="grid grid-cols-1 md:grid-cols-2 gap-8 section-enter">
            <QuestionsSection 
-            count={politician.questionsAsked?.length || 142} 
+            count={politician.questionsAsked?.length || 0}
             topics={['Water Scarcity', 'Public Transport', 'Smart City Projects', 'Waste Management', 'Police Reforms']} 
            />
            <BillsVotedSection 
-            bills={[
-              { title: 'The Karnataka Town and Country Planning (Amendment) Bill', session: 'Winter 2023', vote: 'YES' },
-              { title: 'The Karnataka Police (Amendment) Bill', session: 'Monsoon 2023', vote: 'NO' },
-              { title: 'The BBMP Ward Delimitation Act', session: 'Budget 2023', vote: 'ABSENT' },
-            ]} 
+            bills={(politician.billsVoted || []).map((b: any) => ({
+              title: b.bill_name,
+              session: b.session_date ? new Date(b.session_date).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : 'N/A',
+              vote: b.vote_cast,
+            }))}
            />
         </section>
       </div>

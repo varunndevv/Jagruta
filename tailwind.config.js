@@ -25,6 +25,7 @@ export default {
         green: {
           core: 'var(--green-core)',
           dim: 'var(--green-dim)',
+          deep: 'var(--green-deep)',
         },
         gold: {
           core: 'var(--gold-core)',

@@ -3,7 +3,6 @@ import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Loader2, Check, Sparkles } from "lucide-react"
 import { cn } from "../../lib/utils"
-import { useAppStore } from "../../store/app.store"
 
 interface SaveButtonProps {
   text?: {
@@ -28,9 +27,6 @@ export function SaveButton({
 }: SaveButtonProps) {
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle")
   const [bounce, setBounce] = useState(false)
-  const { theme } = useAppStore()
-  const isDark = theme === "dark"
-
   const handleSave = async () => {
     if (status === "idle") {
       setStatus("saving")
@@ -56,18 +52,18 @@ export function SaveButton({
 
   const buttonVariants = {
     idle: {
-      backgroundColor: isDark ? "rgb(39, 39, 42)" : "rgb(248, 250, 252)",
-      color: isDark ? "white" : "black",
+      backgroundColor: 'var(--bg-depth)',
+      color: 'var(--text-primary)',
       scale: 1,
     },
     saving: {
-      backgroundColor: "rgb(59, 130, 246)",
-      color: "white",
+      backgroundColor: 'var(--status-warn)',
+      color: 'var(--bg-void)',
       scale: 1,
     },
     saved: {
-      backgroundColor: "rgb(16, 185, 129)", // Emerald
-      color: "white",
+      backgroundColor: 'var(--status-good)',
+      color: 'var(--bg-void)',
       scale: [1, 1.1, 1],
       transition: {
         duration: 0.2,
@@ -159,19 +155,7 @@ export function SaveButton({
           </motion.span>
         </span>
       </motion.button>
-      <AnimatePresence>
-        {bounce && (
-          <motion.div
-            className="absolute top-0 right-0 -mr-2 -mt-2"
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            variants={sparkleVariants}
-          >
-            <Sparkles className="w-6 h-6 text-yellow-400 drop-shadow-sm" />
-          </motion.div>
-        )}
-      </AnimatePresence>
+
     </div>
   )
 }

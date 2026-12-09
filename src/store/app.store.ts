@@ -9,6 +9,10 @@ export type Theme = 'dark' | 'light';
 interface AppState {
   pincode: string | null;
   constituency: Constituency | null;
+  assemblyConstituencyId: string | null;   // Set after pincode search
+  parliamentConstituencyId: string | null; // Set after pincode search
+  assemblyConstituencyName: string | null;
+  parliamentConstituencyName: string | null;
   mapLayer: MapLayer;
   comparePoliticians: [string, string];
   language: Language;
@@ -25,6 +29,7 @@ interface AppState {
   // Actions
   setPincode: (pincode: string | null) => void;
   setConstituency: (constituency: Constituency | null) => void;
+  setConstituencyIds: (assemblyId: string | null, parliamentId: string | null, assemblyName?: string | null, parliamentName?: string | null) => void;
   setMapLayer: (layer: MapLayer) => void;
   setComparePoliticians: (ids: [string, string]) => void;
   setLanguage: (lang: Language) => void;
@@ -45,6 +50,10 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       pincode: null,
       constituency: null,
+      assemblyConstituencyId: null,
+      parliamentConstituencyId: null,
+      assemblyConstituencyName: null,
+      parliamentConstituencyName: null,
       mapLayer: 'all',
       comparePoliticians: ['', ''],
       language: 'en',
@@ -58,6 +67,12 @@ export const useAppStore = create<AppState>()(
 
       setPincode: (pincode) => set({ pincode }),
       setConstituency: (constituency) => set({ constituency }),
+      setConstituencyIds: (assemblyId, parliamentId, assemblyName?, parliamentName?) => set({
+        assemblyConstituencyId: assemblyId,
+        parliamentConstituencyId: parliamentId,
+        assemblyConstituencyName: assemblyName ?? null,
+        parliamentConstituencyName: parliamentName ?? null,
+      }),
       setMapLayer: (layer) => set({ mapLayer: layer }),
       setComparePoliticians: (ids) => set({ comparePoliticians: ids }),
       setLanguage: (lang) => set({ language: lang }),
@@ -89,10 +104,13 @@ export const useAppStore = create<AppState>()(
         language: state.language,
         theme: state.theme,
         sideNavExpanded: state.sideNavExpanded,
+        hasSeenSplash: state.hasSeenSplash,
         hasCompletedJoyrideTour: state.hasCompletedJoyrideTour,
         lastSearch: state.lastSearch,
         mapboxUsageCount: state.mapboxUsageCount,
         lastUsageReset: state.lastUsageReset,
+        assemblyConstituencyName: state.assemblyConstituencyName,
+        parliamentConstituencyName: state.parliamentConstituencyName,
       }),
     }
   )

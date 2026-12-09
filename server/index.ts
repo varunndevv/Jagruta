@@ -11,7 +11,10 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 3000;
 
-app.use(cors());
+app.use(cors({
+  origin: process.env.ALLOWED_ORIGIN || 'http://localhost:5173',
+  credentials: true,
+}));
 app.use(express.json());
 
 // tRPC middleware
@@ -42,6 +45,17 @@ app.post('/api/ai/problem-mapper', async (req, res) => {
   try {
     const { messages, pincode } = req.body;
     const result = await analyzeProblemMapper(messages, pincode);
+    result.pipeDataStreamToResponse(res);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/ai/politician-summary', async (req, res) => {
+  try {
+    const { prompt: politicianId } = req.body;
+    const { generatePoliticianSummary } = await import('./services/ai');
+    const result = await generatePoliticianSummary(politicianId);
     result.pipeDataStreamToResponse(res);
   } catch (error: any) {
     res.status(500).json({ error: error.message });

@@ -3,6 +3,7 @@ import { useAppStore } from '../../store/app.store';
 import { Moon, Sun, MapPin } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useTranslation } from 'react-i18next';
+import { AuthButton } from './AuthModal';
 
 export const TopNav = () => {
   const { language, setLanguage, theme, setTheme, pincode } = useAppStore();
@@ -14,7 +15,7 @@ export const TopNav = () => {
       {/* Brand */}
       <div className="flex flex-col shrink-0">
         <span className="wordmark text-lg">{t('app_name')}</span>
-        <span className="wordmark-kannada text-[9px]">{t('app_subtext')}</span>
+        <span className="wordmark-kannada text-[11px]">{t('app_subtext')}</span>
       </div>
 
       {/* Right Actions */}
@@ -44,6 +45,9 @@ export const TopNav = () => {
             </button>
           ))}
         </div>
+
+        {/* Auth Button */}
+        <AuthButton />
 
         {/* Theme Toggle - Flat */}
         <button 

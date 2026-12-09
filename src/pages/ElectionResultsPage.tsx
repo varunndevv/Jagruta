@@ -14,14 +14,39 @@ import { motion } from 'framer-motion';
 export default function ElectionResultsPage() {
   const navigate = useNavigate();
   const [selectedYear, setSelectedYear] = React.useState(2023);
-  const { pincode } = useAppStore();
+  const { pincode, assemblyConstituencyId, assemblyConstituencyName } = useAppStore();
 
-  const { data: results, isLoading } = trpc.election.getResults.useQuery({ 
-    years: [selectedYear],
-    constituencyId: 'c1' // Placeholder for user's constituency
-  });
+  const { data: results, isLoading } = trpc.election.getResults.useQuery(
+    {
+      years: [selectedYear],
+      constituencyId: assemblyConstituencyId || undefined,
+    },
+    { enabled: !!assemblyConstituencyId }
+  );
 
   const years = [2014, 2018, 2019, 2023, 2024];
+
+  if (!assemblyConstituencyId) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6 text-center px-4">
+        <div className="p-6 rounded-full bg-green-core/10 text-green-core">
+          <BarChart3 size={48} />
+        </div>
+        <div className="space-y-3">
+          <h2 className="text-3xl font-display font-bold text-text-primary">Set Your Location First</h2>
+          <p className="text-text-secondary max-w-sm leading-relaxed">
+            Enter your pincode on the Home page to load election results for your specific constituency.
+          </p>
+        </div>
+        <button
+          onClick={() => navigate('/')}
+          className="px-6 py-3 rounded-xl bg-green-core text-bg-void font-bold text-sm uppercase tracking-widest hover:opacity-90 transition-opacity"
+        >
+          Go to Home
+        </button>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -42,6 +67,22 @@ export default function ElectionResultsPage() {
   const activeResult = results?.[0];
   const winner = activeResult?.candidates.find((c: any) => c.status === 'WINNER');
 
+  const handleExportCsv = () => {
+    if (!activeResult) return;
+    const rows = [
+      ['Candidate', 'Party', 'Votes', 'Status'],
+      ...activeResult.candidates.map((c: any) => [c.name, c.party, c.votes, c.status])
+    ];
+    const csv = rows.map((r: any[]) => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `election-${selectedYear}-results.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="page-enter mx-auto max-w-6xl space-y-12 py-8 pb-32">
       <button onClick={() => navigate('/more')} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-text-muted hover:text-text-primary transition-colors">
@@ -58,7 +99,7 @@ export default function ElectionResultsPage() {
             Election <span className="text-green-core">Results</span>
           </h1>
           <p className="text-lg text-text-secondary font-body uppercase tracking-[0.2em]">
-            Sarvagnanagar Assembly Constituency
+            {assemblyConstituencyName || 'Your Constituency'} Assembly Constituency
           </p>
         </div>
         
@@ -121,7 +162,7 @@ export default function ElectionResultsPage() {
           <Card className="overflow-hidden">
             <div className="p-6 bg-glass-1 border-b border-glass-border flex items-center justify-between">
               <h3 className="text-lg font-display font-bold text-text-primary uppercase tracking-tight">Detailed Breakdown</h3>
-              <Button variant="ghost" size="sm" className="text-text-muted hover:text-green-core gap-2">
+              <Button variant="ghost" size="sm" className="text-text-muted hover:text-green-core gap-2" onClick={handleExportCsv} disabled={!activeResult}>
                 <Download size={14} /> Export CSV
               </Button>
             </div>

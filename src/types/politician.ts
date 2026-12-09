@@ -11,6 +11,8 @@ export interface Politician {
   constituency: string;
   pincodes: string[];
   imageUrl?: string;
+  photo?: string;
+  photo_url?: string;
   score: number; // 0-100
   attendance?: number;
   criminalCases?: number;

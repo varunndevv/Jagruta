@@ -14,28 +14,38 @@ interface PoliticianMarkerProps {
 
 export const PoliticianMarker = ({ politician, onClick }: PoliticianMarkerProps) => {
   const partyColor = getPartyColor(politician.party);
+  const [imgError, setImgError] = React.useState(false);
+  const photoSrc = politician.photo || politician.photo_url;
+  const avatarFallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(politician.name)}&background=${partyColor.replace('#','')}&color=fff&bold=true`;
 
   return (
     <button 
       onClick={(e) => { e.stopPropagation(); onClick(); }}
-      className="group relative flex flex-col items-center"
+      className="group relative flex flex-col items-center cursor-pointer"
     >
-      <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-bg-void shadow-card group-hover:scale-110 transition-transform">
+      <div className="relative h-11 w-11 rounded-full overflow-hidden border-2 border-bg-void shadow-card group-hover:scale-110 transition-transform bg-bg-depth">
         {/* Party Ring Glow */}
         <div 
-          className="absolute inset-0 rounded-full border-2" 
+          className="absolute inset-0 rounded-full border-2 z-10 pointer-events-none" 
           style={{ borderColor: partyColor, boxShadow: `0 0 10px ${partyColor}` }} 
         />
-        {politician.photo ? (
-          <img src={politician.photo} alt={politician.name} className="h-full w-full object-cover" />
+        {photoSrc && !imgError ? (
+          <img 
+            src={photoSrc} 
+            alt="" 
+            className="h-full w-full object-cover" 
+            onError={() => setImgError(true)}
+          />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-bg-depth text-text-muted">
-            <User size={20} />
-          </div>
+          <img 
+            src={avatarFallback} 
+            alt="" 
+            className="h-full w-full object-cover"
+          />
         )}
       </div>
       {/* Label */}
-      <div className="mt-2 px-2 py-0.5 rounded bg-glass-elevated border border-glass-border shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-20">
+      <div className="mt-1 px-2 py-0.5 rounded-md bg-bg-void/90 border border-glass-border shadow-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-30 pointer-events-none">
         <span className="text-[10px] font-bold text-text-primary uppercase tracking-wider">{politician.name}</span>
       </div>
     </button>
@@ -72,8 +82,8 @@ export const PoliticianBottomSheet = ({ politician, onClose }: PoliticianBottomS
           {/* Hero Column */}
           <div className="flex gap-4 items-start">
             <div className="politician-photo-ring" style={{ '--party-colour': partyColor } as any}>
-              {politician.photo ? (
-                <img src={politician.photo} alt={politician.name} className="politician-photo" />
+              {politician.photo || politician.photo_url ? (
+                <img src={politician.photo || politician.photo_url} alt={politician.name} className="politician-photo" />
               ) : (
                 <div className="politician-photo flex items-center justify-center bg-bg-depth text-text-muted">
                   <User size={32} />
@@ -106,9 +116,9 @@ export const PoliticianBottomSheet = ({ politician, onClose }: PoliticianBottomS
               <span className="text-[10px] font-mono text-text-muted uppercase tracking-widest">Criminal Cases</span>
               <div className={cn(
                 "font-mono text-xl font-bold",
-                politician.criminal?.caseCount > 0 ? "text-status-bad" : "text-status-good"
+                politician.criminalCases > 0 ? "text-status-bad" : "text-status-good"
               )}>
-                {politician.criminal?.caseCount || 0}
+                {politician.criminalCases || 0}
               </div>
             </div>
           </div>

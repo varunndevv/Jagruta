@@ -22,13 +22,23 @@ export const PoliticianMiniCard = ({ politician }: PoliticianMiniCardProps) => {
           {/* Photo with party ring */}
           <div className="politician-photo-ring" style={{ '--party-colour': partyColor } as any}>
             <div className="absolute inset-0 rounded-full" style={{ boxShadow: `0 0 16px ${partyColor}4d` }} />
-            {politician.imageUrl ? (
-              <img src={politician.imageUrl} alt={politician.name} className="politician-photo" />
-            ) : (
-              <div className="politician-photo flex items-center justify-center bg-bg-depth text-text-muted">
-                <User size={24} />
-              </div>
-            )}
+            {politician.photo || politician.photo_url || politician.imageUrl ? (
+              <img 
+                src={politician.photo || politician.photo_url || politician.imageUrl} 
+                alt={politician.name} 
+                className="politician-photo" 
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                  (e.target as HTMLElement).nextElementSibling?.classList.remove('hidden');
+                }}
+              />
+            ) : null}
+            <div className={cn(
+              "politician-photo flex items-center justify-center bg-bg-depth text-text-muted",
+              (politician.photo || politician.photo_url || politician.imageUrl) ? "hidden" : ""
+            )}>
+              <User size={24} />
+            </div>
           </div>
 
           <div className="space-y-1">
@@ -48,14 +58,14 @@ export const PoliticianMiniCard = ({ politician }: PoliticianMiniCardProps) => {
             </div>
             <div className="flex items-center gap-3 mt-3 pt-2 border-t border-glass-border/30">
               <div className="flex flex-col">
-                <span className="text-[9px] font-mono uppercase tracking-widest text-text-muted">Criminal Cases</span>
+                <span className="text-[11px] font-mono uppercase tracking-widest text-text-muted">Criminal Cases</span>
                 <span className={cn("text-xs font-bold", politician.criminalCases && politician.criminalCases > 0 ? "text-red-error" : "text-green-success")}>
                   {politician.criminalCases || 0}
                 </span>
               </div>
               <div className="h-4 w-px bg-glass-border/50" />
               <div className="flex flex-col">
-                <span className="text-[9px] font-mono uppercase tracking-widest text-text-muted">Total Assets</span>
+                <span className="text-[11px] font-mono uppercase tracking-widest text-text-muted">Total Assets</span>
                 <span className="text-xs font-bold text-text-secondary">
                   {politician.assets || 'N/A'}
                 </span>
@@ -64,7 +74,7 @@ export const PoliticianMiniCard = ({ politician }: PoliticianMiniCardProps) => {
           </div>
         </div>
 
-        <ScoreRing score={politician.score} size="md" />
+        <ScoreRing score={(politician as any).performance_score || politician.score || 50} size="md" />
       </div>
 
       <div className="mt-auto pt-4 border-t border-glass-border flex items-center justify-between">

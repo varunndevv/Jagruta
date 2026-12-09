@@ -15,8 +15,8 @@ import { motion } from 'framer-motion';
 export default function ReportCardPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const { pincode } = useAppStore();
-  const constituencyId = id || 'c1';
+  const { pincode, assemblyConstituencyId, assemblyConstituencyName } = useAppStore();
+  const constituencyId = id || assemblyConstituencyId || '';
 
   const { data: report, isLoading } = trpc.constituency.getReportCard.useQuery({ id: constituencyId });
 
@@ -46,12 +46,10 @@ export default function ReportCardPage() {
     F: 'text-status-bad border-status-bad shadow-[0_0_40px_rgba(255,59,92,0.3)]',
   };
 
-  const mockNeighbors = [
-    { id: 'c1', name: 'Sarvagnanagar', grade: 'B', score: 74 },
-    { id: 'c2', name: 'Jayanagar', grade: 'A', score: 82 },
-    { id: 'c3', name: 'C.V. Raman Nagar', grade: 'C', score: 58 },
-    { id: 'c4', name: 'Shanti Nagar', grade: 'B', score: 68 },
-  ];
+  const infraEfficiency = report && report.sections.infrastructure.promised > 0
+    ? Math.round((report.sections.infrastructure.completed / report.sections.infrastructure.promised) * 100)
+    : 0;
+  const infraGrade = infraEfficiency >= 90 ? 'A' : infraEfficiency >= 80 ? 'B+' : infraEfficiency >= 65 ? 'B' : infraEfficiency >= 50 ? 'C' : 'D';
 
   return (
     <div className="page-enter mx-auto max-w-6xl py-8 pb-32">
@@ -71,7 +69,7 @@ export default function ReportCardPage() {
             Constituency <span className="text-green-core">Report Card</span>
           </h1>
           <p className="text-xl text-text-secondary font-body uppercase tracking-[0.2em]">
-            Sarvagnanagar · {pincode}
+            {assemblyConstituencyName || constituencyId} · {pincode}
           </p>
         </div>
 
@@ -112,7 +110,7 @@ export default function ReportCardPage() {
           <Button size="lg" className="gap-2 shadow-glow" onClick={handleShare}>
             <Share2 size={18} /> Share Results
           </Button>
-          <Button variant="secondary" size="lg" className="gap-2">
+          <Button variant="secondary" size="lg" className="gap-2" onClick={() => navigate('/compare')}>
             <Search size={18} /> Compare Others
           </Button>
         </div>
@@ -128,7 +126,7 @@ export default function ReportCardPage() {
                </div>
                <h3 className="text-2xl font-display font-bold text-text-primary uppercase tracking-tight">Infrastructure</h3>
              </div>
-             <div className="text-3xl font-display font-bold text-green-core">B+</div>
+             <div className="text-3xl font-display font-bold text-green-core">{infraGrade}</div>
           </div>
           <div className="space-y-6">
             <div className="flex justify-between items-end">
@@ -137,15 +135,15 @@ export default function ReportCardPage() {
                 <p className="text-[10px] font-bold text-text-muted uppercase tracking-[0.2em]">Key Projects Completed</p>
               </div>
               <div className="text-right">
-                <p className="text-xl font-mono font-bold text-green-core">82%</p>
+                <p className="text-xl font-mono font-bold text-green-core">{infraEfficiency}%</p>
                 <p className="text-[10px] font-bold text-text-muted uppercase tracking-[0.2em]">Efficiency</p>
               </div>
             </div>
             <div className="h-2 w-full rounded-full bg-glass-1 overflow-hidden">
-               <motion.div 
+               <motion.div
                 initial={{ width: 0 }}
-                animate={{ width: '82%' }}
-                className="h-full bg-green-core shadow-glow" 
+                animate={{ width: `${infraEfficiency}%` }}
+                className="h-full bg-green-core shadow-glow"
                />
             </div>
           </div>
@@ -190,9 +188,11 @@ export default function ReportCardPage() {
                 </div>
                 <h3 className="text-2xl font-display font-bold text-text-primary uppercase tracking-tight">Development Newsfeed</h3>
               </div>
-              <Button variant="ghost" size="sm" className="text-green-core gap-2">
-                View All <ChevronRight size={14} />
-              </Button>
+              {(report?.sections.news?.length ?? 0) > 0 && (
+                <Button variant="ghost" size="sm" className="text-green-core gap-2">
+                  View All <ChevronRight size={14} />
+                </Button>
+              )}
            </div>
            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {report?.sections.news.map((n: any, i: number) => (
@@ -200,7 +200,7 @@ export default function ReportCardPage() {
                   <div className="space-y-3">
                     <div className="flex justify-between items-start gap-4">
                       <h4 className="font-bold text-text-primary leading-snug group-hover:text-green-core transition-colors">{n.headline}</h4>
-                      <Badge className="bg-glass-2 border-glass-border shrink-0 text-[9px]">LATEST</Badge>
+                      <Badge className="bg-glass-2 border-glass-border shrink-0 text-[11px]">LATEST</Badge>
                     </div>
                     <div className="flex items-center justify-between text-[10px] font-mono text-text-muted uppercase tracking-widest">
                        <span>{n.source}</span>
@@ -213,7 +213,7 @@ export default function ReportCardPage() {
         </Card>
 
         <div className="md:col-span-2">
-           <CompareNeighbors currentId={constituencyId} neighbors={mockNeighbors} />
+           <CompareNeighbors currentId={constituencyId} neighbors={[]} />
         </div>
       </div>
 

@@ -23,6 +23,23 @@ export default function ManifestoPage() {
     categories: selectedCategories
   });
 
+  const partyScores = React.useMemo(() => {
+    if (!promises || promises.length === 0) return [];
+    const parties = [...new Set(promises.map((p: any) => p.party).filter(Boolean))] as string[];
+    return parties.map(party => {
+      const pp = promises.filter((p: any) => p.party === party);
+      return {
+        party,
+        counts: {
+          fulfilled: pp.filter((p: any) => p.status === 'fulfilled').length,
+          inProgress: pp.filter((p: any) => p.status === 'in-progress').length,
+          broken: pp.filter((p: any) => p.status === 'broken').length,
+          notStarted: pp.filter((p: any) => p.status === 'not-started').length,
+        }
+      };
+    }).filter(s => s.counts.fulfilled + s.counts.inProgress + s.counts.broken + s.counts.notStarted > 0);
+  }, [promises]);
+
   const toggleFilter = (list: string[], item: string, set: (l: string[]) => void) => {
     set(list.includes(item) ? list.filter(i => i !== item) : [...list, item]);
   };
@@ -41,12 +58,6 @@ export default function ManifestoPage() {
       </div>
     );
   }
-
-  // Mock score summaries
-  const partyScores = [
-    { party: 'BJP', counts: { fulfilled: 120, inProgress: 45, broken: 30, notStarted: 15 } },
-    { party: 'INC', counts: { fulfilled: 95, inProgress: 60, broken: 45, notStarted: 20 } },
-  ];
 
   return (
     <div className="page-enter mx-auto max-w-6xl space-y-12 py-8 pb-32">
@@ -137,7 +148,7 @@ export default function ManifestoPage() {
           </div>
 
           <div className="lg:border-l lg:border-glass-border lg:pl-6">
-            <Button variant="ghost" size="sm" className="text-text-muted hover:text-green-core">Clear All</Button>
+            <Button variant="ghost" size="sm" className="text-text-muted hover:text-green-core" onClick={() => { setSelectedParties([]); setSelectedCategories([]); }}>Clear All</Button>
           </div>
         </div>
       </Card>

@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 
 export default function HomePage() {
   const { t } = useTranslation();
-  const { pincode, setPincode } = useAppStore();
+  const { pincode, setPincode, setConstituencyIds } = useAppStore();
   const [inputValue, setInputValue] = React.useState(pincode || '');
   const [hasSubmitted, setHasSubmitted] = React.useState(!!pincode);
   const resultsRef = React.useRef<HTMLDivElement>(null);
@@ -24,12 +24,20 @@ export default function HomePage() {
     { enabled: false }
   );
 
-  const handleSubmit = async () => {
-    if (inputValue.length === 6) {
-      setPincode(inputValue); // We're using pincode state for the query string to maintain global state
+  const handleSubmit = async (valueOverride?: string) => {
+    const val = valueOverride ?? inputValue;
+    if (val.length >= 1) {
+      setPincode(val);
       setHasSubmitted(true);
       const { data: results } = await refetch();
       if (results) {
+        // Save constituency IDs and names globally so other pages can use them
+        setConstituencyIds(
+          results.assembly?.id ?? null,
+          results.parliament?.id ?? null,
+          results.assembly?.name ?? null,
+          results.parliament?.name ?? null,
+        );
         setTimeout(() => {
           resultsRef.current?.scrollIntoView({ behavior: 'smooth' });
         }, 300);
@@ -71,13 +79,13 @@ export default function HomePage() {
             />
             
             <div className="flex flex-col items-center gap-4">
-              <LocationButton 
-                onDetect={(geo) => { 
-                  setInputValue(geo.address); 
-                  setPincode(geo.address); 
+              <LocationButton
+                onDetect={(geo) => {
+                  setInputValue(geo.address);
+                  setPincode(geo.address);
                   setCoords({ lat: geo.lat, lng: geo.lng });
-                  setTimeout(() => handleSubmit(), 0);
-                }} 
+                  handleSubmit(geo.address);
+                }}
               />
               
               {hasSubmitted && (
@@ -151,7 +159,7 @@ export default function HomePage() {
                 onSave={() => {
                   const targetId = data?.assembly?.id || data?.ward?.id || data?.parliament?.id;
                   if (targetId) {
-                    navigate(`/constituency/${targetId}`);
+                    navigate(`/report/${targetId}`);
                   }
                 }}
               />

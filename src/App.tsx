@@ -7,6 +7,7 @@ import { router } from './router';
 import { httpBatchLink } from '@trpc/client';
 import { useAppStore } from './store/app.store';
 import { SplashScreen } from './components/layout/SplashScreen';
+import { AuthProvider } from './lib/auth';
 import './lib/i18n';
 import i18n from 'i18next';
 
@@ -34,30 +35,32 @@ export const App = () => {
   }, [language]);
 
   return (
-    <trpc.Provider client={trpcClient} queryClient={queryClient}>
-      <QueryClientProvider client={queryClient}>
-        <SplashScreen />
-        <React.Suspense
-          fallback={
-            <div className="flex h-screen items-center justify-center bg-bg-void overflow-hidden relative">
-              {/* Mesh background for loader too */}
-              <div className="bg-mesh">
-                <div className="bg-orb bg-orb-1" />
-                <div className="bg-grid" />
-              </div>
-              <div className="relative z-10 flex flex-col items-center gap-6">
-                <div className="h-16 w-16 animate-spin rounded-full border-2 border-green-core border-b-transparent shadow-glow" />
-                <div className="text-center space-y-1">
-                  <span className="wordmark block text-3xl">JAGRUTA</span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-green-core animate-pulse">Initializing Civic Intel...</span>
+    <AuthProvider>
+      <trpc.Provider client={trpcClient} queryClient={queryClient}>
+        <QueryClientProvider client={queryClient}>
+          <SplashScreen />
+          <React.Suspense
+            fallback={
+              <div className="flex h-screen items-center justify-center bg-bg-void overflow-hidden relative">
+                {/* Mesh background for loader too */}
+                <div className="bg-mesh">
+                  <div className="bg-orb bg-orb-1" />
+                  <div className="bg-grid" />
+                </div>
+                <div className="relative z-10 flex flex-col items-center gap-6">
+                  <div className="h-16 w-16 animate-spin rounded-full border-2 border-green-core border-b-transparent shadow-glow" />
+                  <div className="text-center space-y-1">
+                    <span className="wordmark block text-3xl">JAGRUTA</span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-green-core animate-pulse">Initializing Civic Intel...</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          }
-        >
-          <RouterProvider router={router} />
-        </React.Suspense>
-      </QueryClientProvider>
-    </trpc.Provider>
+            }
+          >
+            <RouterProvider router={router} />
+          </React.Suspense>
+        </QueryClientProvider>
+      </trpc.Provider>
+    </AuthProvider>
   );
 };

@@ -25,7 +25,7 @@ export default function ProblemMapperPage() {
   const [responsiblePoliticianId, setResponsiblePoliticianId] = React.useState<string | null>(null);
   const [jurisdiction, setJurisdiction] = React.useState<string | null>(null);
 
-  const { messages, input, handleInputChange, handleSubmit, isLoading, setInput } = useChat({
+  const { messages, input, handleInputChange, handleSubmit, isLoading, setInput, setMessages } = useChat({
     api: '/api/ai/problem-mapper',
     body: { pincode },
     onFinish: (message: Message) => {
@@ -73,6 +73,7 @@ export default function ProblemMapperPage() {
               onChange={handleInputChange}
               placeholder={pincode ? "e.g. 'Streetlights on Indiranagar 100ft road are not working for 2 weeks...'" : "Please set your Pincode on the Home Page first"}
               disabled={!pincode}
+              maxLength={300}
               className="w-full min-h-[200px] p-6 bg-glass-1 border-none focus:ring-0 text-text-primary text-lg font-body resize-none placeholder:text-text-muted"
             />
             <div className="flex items-center justify-between p-4 bg-glass-2 border-t border-glass-border">
@@ -146,7 +147,7 @@ export default function ProblemMapperPage() {
                     <PoliticianMiniCard politician={politician} />
                     
                     <div className="flex justify-center">
-                      <Button variant="ghost" className="gap-2 text-text-muted hover:text-green-core" onClick={() => { setInput(''); setResponsiblePoliticianId(null); }}>
+                      <Button variant="ghost" className="gap-2 text-text-muted hover:text-green-core" onClick={() => { setInput(''); setMessages([]); setResponsiblePoliticianId(null); }}>
                         <RefreshCw size={16} /> Describe Another Issue
                       </Button>
                     </div>

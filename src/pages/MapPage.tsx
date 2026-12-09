@@ -34,7 +34,10 @@ export default function MapPage() {
   const [selectedPolitician, setSelectedPolitician] = React.useState<any | null>(null);
   const mapRef = React.useRef<any>(null);
 
+  const hasRunMapboxInit = React.useRef(false);
   React.useEffect(() => {
+    if (hasRunMapboxInit.current) return;
+    hasRunMapboxInit.current = true;
     resetMapboxUsageIfNewMonth();
     if (mapboxUsageCount < USAGE_LIMIT) {
       incrementMapboxUsage();
@@ -63,15 +66,22 @@ export default function MapPage() {
   }, [politicians]);
 
   const [viewState, setViewState] = React.useState({
-    latitude: 14.8,
-    longitude: 76.0,
-    zoom: 6,
+    latitude: 12.9716,
+    longitude: 77.5946,
+    zoom: 11.5,
   });
 
-  const handleGeolocate = React.useCallback((evt: any) => {
-    // Reverse geocode or roughly infer pincode based on coords (simulation for now)
-    // For demo purposes, we can just set a dummy local pincode
-    setPincode('560001');
+  const handleGeolocate = React.useCallback(async (evt: any) => {
+    const { latitude, longitude } = evt.coords;
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
+        { headers: { 'User-Agent': 'JagrutaApp/1.0' } }
+      );
+      const data = await res.json();
+      const detectedPincode = data?.address?.postcode;
+      if (detectedPincode) setPincode(detectedPincode);
+    } catch {}
   }, [setPincode]);
 
   if (mapboxUsageCount >= USAGE_LIMIT) {
@@ -108,7 +118,7 @@ export default function MapPage() {
   }
 
   return (
-    <div className="relative h-[calc(100vh-60px-2rem)] w-full overflow-hidden rounded-3xl border border-glass-border shadow-2xl bg-bg-inset">
+    <div className="relative h-[calc(100dvh-130px)] w-full overflow-hidden rounded-3xl border border-glass-border shadow-2xl bg-bg-inset">
       <Map
         {...viewState}
         ref={mapRef}
@@ -172,9 +182,25 @@ export default function MapPage() {
         ))}
       </Map>
 
-      <PoliticianBottomSheet 
-        politician={selectedPolitician} 
-        onClose={() => setSelectedPolitician(null)} 
+      {/* Party legend — text labels alongside color swatches (U5) */}
+      <div className="absolute bottom-4 left-4 z-10 bg-bg-void/80 backdrop-blur-md border border-glass-border rounded-2xl p-3 space-y-1.5">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-text-muted mb-1">Party</p>
+        {[
+          { label: 'BJP',   color: '#f97316' },
+          { label: 'INC',   color: '#10b981' },
+          { label: 'JD(S)', color: '#ef4444' },
+          { label: 'Other', color: '#64748b' },
+        ].map(({ label, color }) => (
+          <div key={label} className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-sm flex-shrink-0" style={{ backgroundColor: color }} />
+            <span className="text-[11px] font-bold text-text-secondary">{label}</span>
+          </div>
+        ))}
+      </div>
+
+      <PoliticianBottomSheet
+        politician={selectedPolitician}
+        onClose={() => setSelectedPolitician(null)}
       />
     </div>
   );

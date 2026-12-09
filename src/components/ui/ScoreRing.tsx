@@ -59,7 +59,7 @@ export const ScoreRing = ({ score, size = 'md', className, showText = true }: Sc
       </svg>
       {showText && (
         <span
-          className="absolute font-mono font-bold"
+          className="absolute inset-0 flex items-center justify-center font-mono font-bold"
           style={{ fontSize: dimensions.fontSize, color: 'var(--text-primary)' }}
         >
           {score}

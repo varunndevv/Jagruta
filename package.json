@@ -9,7 +9,10 @@
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
     "build": "tsc && vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "load-test": "tsx server/scripts/load-test.ts",
+    "seed": "tsx server/scripts/seed.ts",
+    "scrape:all": "tsx server/scripts/scrapers/run-all.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^0.0.52",

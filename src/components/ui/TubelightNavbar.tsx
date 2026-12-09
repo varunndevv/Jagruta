@@ -32,9 +32,10 @@ export function NavBar({ items, className }: NavBarProps) {
   return (
     <div
       className={cn(
-        "fixed bottom-8 left-1/2 -translate-x-1/2 z-[100]",
+        "fixed left-1/2 -translate-x-1/2 z-[100]",
         className,
       )}
+      style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}
     >
       <div className="flex items-center gap-1 sm:gap-3 bg-bg-void/80 border border-glass-border backdrop-blur-lg py-1.5 px-2 rounded-full shadow-2xl">
         {items.map((item) => {
@@ -55,7 +56,7 @@ export function NavBar({ items, className }: NavBarProps) {
               )}
             >
               <Icon size={18} strokeWidth={isActive ? 2.5 : 2} />
-              <span className="font-body uppercase text-[9px] tracking-wider leading-none">{item.name}</span>
+              <span className="font-body uppercase text-[11px] tracking-wider leading-none">{item.name}</span>
               {isActive && (
                 <motion.div
                   layoutId="lamp"

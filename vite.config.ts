@@ -7,6 +7,21 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: true,
+    proxy: {
+      '/api': { target: 'http://localhost:3000', changeOrigin: true },
+      '/trpc': { target: 'http://localhost:3000', changeOrigin: true },
+    }
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-mapbox': ['mapbox-gl'],
+          'vendor-recharts': ['recharts'],
+          'vendor-motion': ['framer-motion'],
+        },
+      },
+    },
   },
   resolve: {
     alias: {

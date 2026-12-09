@@ -4,9 +4,10 @@ import { Badge } from '../ui/Badge';
 import { motion } from 'framer-motion';
 import { 
   LineChart, Line, XAxis, YAxis, CartesianGrid, 
-  Tooltip, ResponsiveContainer, AreaChart, Area 
+  Tooltip, ResponsiveContainer, AreaChart, Area,
+  BarChart, Bar
 } from 'recharts';
-import { TrendingUp, Users, Calendar } from 'lucide-react';
+import { TrendingUp, Users, Calendar, AlertTriangle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 interface AttendanceBarProps {
@@ -70,6 +71,19 @@ interface AssetGrowthChartProps {
 }
 
 export const AssetGrowthChart = ({ data }: AssetGrowthChartProps) => {
+  const hasData = data && data.length > 0;
+  
+  let growthPercentage = 0;
+  let sinceYear = '';
+  if (data && data.length > 1) {
+    const first = data[0].value;
+    const last = data[data.length - 1].value;
+    if (first > 0) {
+      growthPercentage = Math.round(((last - first) / first) * 100);
+      sinceYear = data[0].year;
+    }
+  }
+
   return (
     <Card className="p-6 space-y-6">
       <div className="flex items-center justify-between">
@@ -81,51 +95,95 @@ export const AssetGrowthChart = ({ data }: AssetGrowthChartProps) => {
             Asset Growth
           </h3>
         </div>
-        <Badge variant="default" className="bg-gold-core/10 text-gold-core border-gold-core/20">
-          +340% SINCE 2014
-        </Badge>
+        {growthPercentage > 0 && (
+          <Badge variant="default" className="bg-gold-core/10 text-gold-core border-gold-core/20">
+            +{growthPercentage}% SINCE {sinceYear}
+          </Badge>
+        )}
       </div>
 
-      <div className="h-64 w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-            <defs>
-              <linearGradient id="colorAssets" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#FFD700" stopOpacity={0.3}/>
-                <stop offset="95%" stopColor="#FFD700" stopOpacity={0}/>
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-            <XAxis 
-              dataKey="year" 
-              stroke="rgba(255,255,255,0.3)" 
-              fontSize={10} 
-              tickLine={false} 
-              axisLine={false}
-              fontFamily="var(--font-mono)"
-            />
-            <YAxis hide />
-            <Tooltip 
-              contentStyle={{ 
-                backgroundColor: 'rgba(10, 13, 20, 0.9)', 
-                borderColor: 'rgba(255, 255, 255, 0.1)',
-                borderRadius: '8px',
-                fontSize: '12px',
-                color: '#fff'
-              }}
-              itemStyle={{ color: '#FFD700' }}
-            />
-            <Area 
-              type="monotone" 
-              dataKey="value" 
-              stroke="#FFD700" 
-              fillOpacity={1} 
-              fill="url(#colorAssets)" 
-              strokeWidth={3}
-              animationDuration={1500}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
+      <div className="h-64 w-full flex items-center justify-center">
+        {!hasData ? (
+          <div className="text-text-muted text-sm font-mono flex flex-col items-center gap-2">
+            <AlertTriangle size={24} className="opacity-50" />
+            No asset declarations on record
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            {data.length === 1 ? (
+              <BarChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                <XAxis 
+                  dataKey="year" 
+                  stroke="rgba(255,255,255,0.3)" 
+                  fontSize={10} 
+                  tickLine={false} 
+                  axisLine={false}
+                  fontFamily="var(--font-mono)"
+                />
+                <YAxis hide />
+                <Tooltip 
+                  formatter={(val: any, name: any, props: any) => [props.payload.raw, 'Assets']}
+                  cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                  contentStyle={{ 
+                    backgroundColor: 'rgba(10, 13, 20, 0.9)', 
+                    borderColor: 'rgba(255, 255, 255, 0.1)',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    color: '#fff'
+                  }}
+                  itemStyle={{ color: '#FFD700' }}
+                />
+                <Bar 
+                  dataKey="value" 
+                  fill="#FFD700" 
+                  radius={[4, 4, 0, 0]} 
+                  maxBarSize={60}
+                  animationDuration={1500}
+                />
+              </BarChart>
+            ) : (
+              <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="colorAssets" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#FFD700" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="#FFD700" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                <XAxis 
+                  dataKey="year" 
+                  stroke="rgba(255,255,255,0.3)" 
+                  fontSize={10} 
+                  tickLine={false} 
+                  axisLine={false}
+                  fontFamily="var(--font-mono)"
+                />
+                <YAxis hide />
+                <Tooltip 
+                  formatter={(val: any, name: any, props: any) => [props.payload.raw, 'Assets']}
+                  contentStyle={{ 
+                    backgroundColor: 'rgba(10, 13, 20, 0.9)', 
+                    borderColor: 'rgba(255, 255, 255, 0.1)',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    color: '#fff'
+                  }}
+                  itemStyle={{ color: '#FFD700' }}
+                />
+                <Area 
+                  type="monotone" 
+                  dataKey="value" 
+                  stroke="#FFD700" 
+                  fillOpacity={1} 
+                  fill="url(#colorAssets)" 
+                  strokeWidth={3}
+                  animationDuration={1500}
+                />
+              </AreaChart>
+            )}
+          </ResponsiveContainer>
+        )}
       </div>
     </Card>
   );
