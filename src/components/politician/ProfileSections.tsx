@@ -78,12 +78,12 @@ interface AISummaryBlockProps {
 }
 
 export const AISummaryBlock = ({ politicianId }: AISummaryBlockProps) => {
-  const { completion, complete, isLoading } = useCompletion({
+  const { completion, complete, isLoading, error } = useCompletion({
     api: '/api/ai/politician-summary',
   });
 
   React.useEffect(() => {
-    complete(politicianId);
+    if (politicianId) complete(politicianId);
   }, [politicianId]);
 
   return (
@@ -106,15 +106,27 @@ export const AISummaryBlock = ({ politicianId }: AISummaryBlockProps) => {
               <div className="skeleton h-4 w-5/6" />
             </div>
           )}
+          {error && !isLoading && (
+            <div className="flex items-start gap-2 text-status-bad text-sm">
+              <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+              <span>Summary unavailable: {error.message}</span>
+            </div>
+          )}
           {completion}
           {isLoading && <span className="inline-block w-1.5 h-5 ml-1 bg-green-core animate-pulse align-middle" />}
         </div>
 
         <div className="flex items-center justify-between pt-4 border-t border-glass-border-green/20">
           <div className="flex items-center gap-2 text-[10px] text-green-core/60 font-mono italic">
-            Powered by Gemini 3.1 Flash Lite
+            Powered by Gemini 3.8 Flash
           </div>
-          <Button variant="ghost" size="sm" className="h-7 text-[10px] border border-glass-border-green/30 text-green-core">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 text-[10px] border border-glass-border-green/30 text-green-core"
+            disabled={isLoading}
+            onClick={() => complete(politicianId)}
+          >
             Regenerate Summary
           </Button>
         </div>

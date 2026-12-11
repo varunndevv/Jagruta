@@ -4,10 +4,22 @@ import { PincodeSearch, LocationButton } from '../components/home/PincodeControl
 import { ConstituencyResultsRow } from '../components/politician/MiniCard';
 import { trpc } from '../lib/trpc';
 import { motion, AnimatePresence } from 'framer-motion';
-import { SaveButton } from '../components/ui/SaveButton';
-
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { cn } from '../lib/utils';
+
+const ConstPill = ({ label, name, accent }: { label: string; name: string; accent?: boolean }) => (
+  <div className={cn(
+    'flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-mono',
+    accent
+      ? 'border-green-core/30 bg-green-core/5 text-green-core'
+      : 'border-glass-border bg-glass-1 text-text-secondary'
+  )}>
+    <span className="opacity-50 uppercase tracking-widest text-[9px]">{label}</span>
+    <span className="font-medium tracking-wide">{name}</span>
+  </div>
+);
 
 export default function HomePage() {
   const { t } = useTranslation();
@@ -31,54 +43,69 @@ export default function HomePage() {
       setHasSubmitted(true);
       const { data: results } = await refetch();
       if (results) {
-        // Save constituency IDs and names globally so other pages can use them
         setConstituencyIds(
           results.assembly?.id ?? null,
           results.parliament?.id ?? null,
           results.assembly?.name ?? null,
           results.parliament?.name ?? null,
         );
-        setTimeout(() => {
-          resultsRef.current?.scrollIntoView({ behavior: 'smooth' });
-        }, 300);
+        setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth' }), 300);
       }
     }
   };
 
+  const handleClear = () => {
+    setHasSubmitted(false);
+    setInputValue('');
+    setPincode(null);
+    setCoords(null);
+  };
+
+  const reportId = data?.assembly?.id || data?.ward?.id || data?.parliament?.id;
+
   return (
-    <div className="page-enter flex flex-col items-center justify-center min-h-[calc(100vh-60px)]">
-      {/* Hero Section */}
-      <section className="hero-section text-center">
+    <div className="relative flex flex-col min-h-[calc(100vh-60px)]">
+
+      {/* Ambient radial glow */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden -z-0">
+        <div className="absolute top-[15%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] rounded-full bg-green-core/5 blur-[140px]" />
+      </div>
+
+      {/* Hero */}
+      <section className="relative z-10 flex flex-col items-center justify-center flex-1 px-6 py-16 text-center">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
-          className="max-w-4xl space-y-12"
+          transition={{ duration: 0.9, ease: [0.23, 1, 0.32, 1] }}
+          className="w-full max-w-sm space-y-10"
         >
-          <div className="space-y-6">
-            <h1 className="flex flex-col items-center gap-1">
-              <span className="text-[clamp(28px,9vw,96px)] font-display tracking-[0.15em] text-text-primary leading-[0.9] drop-shadow-md whitespace-nowrap">
-                JAGRUTA
-              </span>
-              <span className="text-[clamp(16px,6vw,42px)] font-sans text-text-secondary tracking-[0.15em] opacity-80 leading-none whitespace-nowrap -mt-1">
-                ಜಾಗೃತ
-              </span>
+          {/* Wordmark */}
+          <div className="space-y-1 select-none">
+            <h1 className="font-display text-[clamp(52px,18vw,108px)] tracking-[0.18em] text-text-primary leading-[0.85]">
+              JAGRUTA
             </h1>
-            <p className="font-mono text-[clamp(10px,2.5vw,16px)] tracking-[0.25em] uppercase text-text-muted mt-6 max-w-[90vw] mx-auto leading-relaxed text-center">
+            <p className="font-sans text-[clamp(18px,5.5vw,34px)] tracking-[0.4em] text-green-core/55 leading-none">
+              ಜಾಗೃತ
+            </p>
+            <p className="font-mono text-[11px] tracking-[0.3em] uppercase text-text-muted mt-5 leading-relaxed">
               {t('tagline')}
             </p>
           </div>
 
-          <div className="space-y-6 tour-pincode-input">
+          {/* Search block */}
+          <div className="space-y-4">
             <PincodeSearch
               value={inputValue}
-              onChange={setInputValue}
-              onSubmit={handleSubmit}
+              onChange={(v) => {
+                setInputValue(v);
+                if (v.length === 6) handleSubmit(v);
+              }}
+              onSubmit={() => handleSubmit()}
               loading={isLoading}
-              error={error ? "Could not find a valid ward for this pincode. Please try another." : null}
+              error={error ? 'No constituency found — try another pincode.' : null}
             />
-            
-            <div className="flex flex-col items-center gap-4">
+
+            <div className="flex items-center justify-center gap-5">
               <LocationButton
                 onDetect={(geo) => {
                   setInputValue(geo.address);
@@ -87,18 +114,13 @@ export default function HomePage() {
                   handleSubmit(geo.address);
                 }}
               />
-              
+
               {hasSubmitted && (
-                <button 
-                  onClick={() => {
-                    setHasSubmitted(false);
-                    setInputValue('');
-                    setPincode(null);
-                    setCoords(null);
-                  }} 
-                  className="text-[10px] font-bold text-text-muted hover:text-green-core uppercase tracking-[0.2em] transition-colors"
+                <button
+                  onClick={handleClear}
+                  className="text-[11px] font-mono text-text-muted hover:text-text-secondary uppercase tracking-widest transition-colors"
                 >
-                  — {t('change_pincode')} —
+                  Clear
                 </button>
               )}
             </div>
@@ -106,64 +128,42 @@ export default function HomePage() {
         </motion.div>
       </section>
 
-      {/* Results Section */}
+      {/* Results */}
       <AnimatePresence>
         {hasSubmitted && (
           <motion.section
             ref={resultsRef}
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 40 }}
+            exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
-            className="results-section py-24"
+            className="relative z-10 px-4 pb-12 space-y-6"
           >
-            <div className="flex flex-col gap-16">
-              {/* Current Representatives Section */}
-              <div className="space-y-8 relative">
-                <div className="absolute inset-0 top-12 bg-gradient-to-b from-bg-depth/20 to-transparent -z-10 rounded-3xl" />
-                
-                <div className="text-center">
-                  <h2 className="text-2xl font-display font-bold text-text-primary tracking-wide mb-2">
-                    Your Current Active Representatives
-                  </h2>
-                  <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs font-mono font-bold uppercase tracking-widest">
-                    {data?.ward && (
-                       <span className="border border-green-core/30 bg-green-core/5 text-green-core px-3 py-1 rounded-full">
-                         Ward: {data.ward.name}
-                       </span>
-                    )}
-                    {data?.assembly && (
-                       <span className="border border-glass-border bg-bg-depth text-text-secondary px-3 py-1 rounded-full">
-                         Assembly: {data.assembly.name}
-                       </span>
-                    )}
-                    {data?.parliament && (
-                       <span className="border border-glass-border bg-bg-depth text-text-secondary px-3 py-1 rounded-full">
-                         Parliament: {data.parliament.name}
-                       </span>
-                    )}
-                  </div>
-                </div>
+            {/* Constituency pills */}
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {data?.ward && <ConstPill label="Ward" name={data.ward.name} accent />}
+              {data?.assembly && <ConstPill label="Assembly" name={data.assembly.name} />}
+              {data?.parliament && <ConstPill label="Parliament" name={data.parliament.name} />}
+            </div>
 
-                <ConstituencyResultsRow 
-                  politicians={data?.candidates || []} 
-                  loading={isLoading} 
-                />
+            {/* Politician cards */}
+            <ConstituencyResultsRow
+              politicians={data?.candidates || []}
+              loading={isLoading}
+            />
+
+            {/* Minimal report link */}
+            {reportId && (
+              <div className="flex justify-center pt-2">
+                <button
+                  onClick={() => navigate(`/report/${reportId}`)}
+                  className="group flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-text-muted hover:text-green-core transition-colors"
+                >
+                  View constituency report
+                  <ArrowRight size={12} className="transition-transform group-hover:translate-x-1" />
+                </button>
               </div>
-            </div>
-            
-            <div className="mt-16 flex justify-center">
-              <SaveButton 
-                text={{ idle: "Download Constituency Report Card", saving: "Opening...", saved: "Opened!" }}
-                className="font-medium px-8"
-                onSave={() => {
-                  const targetId = data?.assembly?.id || data?.ward?.id || data?.parliament?.id;
-                  if (targetId) {
-                    navigate(`/report/${targetId}`);
-                  }
-                }}
-              />
-            </div>
+            )}
           </motion.section>
         )}
       </AnimatePresence>
